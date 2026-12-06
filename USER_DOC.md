@@ -21,15 +21,16 @@ O Inception é uma infraestrutura web completa que roda WordPress sobre NGINX co
 Antes de iniciar, adicione a entrada DNS local:
 
 ```bash
-sudo sh -c 'echo "127.0.0.1 jose-cad.42.fr" >> /etc/hosts'
+sudo sh -c "echo '127.0.0.1 $USER.42.fr' >> /etc/hosts"
 ```
 
 ### 3. Configuração das Credenciais
 
 Edite o arquivo `srcs/.env` com senhas seguras. **Nunca** compartilhe este arquivo.
 
+O domínio (`<login>.42.fr`) não fica no `.env`: o Makefile gera a partir do `$USER`.
+
 ```env
-DOMAIN_NAME=jose-cad.42.fr
 MYSQL_ROOT_PASSWORD=<sua_senha_forte>
 MYSQL_DATABASE=wordpress
 MYSQL_USER=wpuser
@@ -57,11 +58,11 @@ Aguarde os containers serem construídos e iniciados. Na primeira vez, pode leva
 
 Abra o navegador e acesse:
 
-- **Site WordPress**: https://jose-cad.42.fr
-- **Site Estático (Bônus)**: https://jose-cad.42.fr/static
-- **Adminer (Bônus)**: https://jose-cad.42.fr/adminer
-- **Dozzle Logs (Bônus)**: https://jose-cad.42.fr/dozzle
-- **Painel Admin WP**: https://jose-cad.42.fr/wp-admin
+- **Site WordPress**: https://<login>.42.fr
+- **Site Estático (Bônus)**: https://<login>.42.fr/static
+- **Adminer (Bônus)**: https://<login>.42.fr/adminer
+- **Dozzle Logs (Bônus)**: https://<login>.42.fr/dozzle
+- **Painel Admin WP**: https://<login>.42.fr/wp-admin
 
 > ⚠️ O navegador exibirá um aviso de certificado SSL auto-assinado. Isso é esperado. Clique em "Avançado" → "Prosseguir" para acessar.
 
@@ -95,7 +96,7 @@ make restart
 
 ### Reconstruir do Zero
 
-Se algo estiver errado:
+Se algo estiver errado (**atenção:** `make re` roda o `fclean`, que apaga o banco e os arquivos do WordPress; para só reiniciar, use `make restart`):
 
 ```bash
 make re
@@ -109,7 +110,7 @@ Você pode gerenciar os arquivos do WordPress via FTP:
 
 1. Use um cliente FTP (como FileZilla) ou terminal:
    ```bash
-   ftp jose-cad.42.fr
+   ftp <login>.42.fr
    ```
 2. Faça login com as credenciais definidas no `.env` (`FTP_USER` e `FTP_PASSWORD`).
 3. Você estará direto na pasta do WordPress (`/var/www/html`).
@@ -122,8 +123,8 @@ Os dados são armazenados em volumes persistentes mapeados para o host:
 
 | Dado | Caminho no Host |
 |------|-----------------|
-| Banco de dados MariaDB | `/home/jose-cad/data/mariadb` |
-| Arquivos do WordPress | `/home/jose-cad/data/wordpress` |
+| Banco de dados MariaDB | `/home/<login>/data/mariadb` |
+| Arquivos do WordPress | `/home/<login>/data/wordpress` |
 
 Estes dados **sobrevivem** a reinicializações dos containers e da máquina.
 
@@ -133,10 +134,10 @@ Para fazer backup dos dados:
 
 ```bash
 # Backup do banco de dados
-sudo tar -czf backup_db.tar.gz /home/jose-cad/data/mariadb
+sudo tar -czf backup_db.tar.gz /home/<login>/data/mariadb
 
 # Backup dos arquivos WordPress
-sudo tar -czf backup_wp.tar.gz /home/jose-cad/data/wordpress
+sudo tar -czf backup_wp.tar.gz /home/<login>/data/wordpress
 ```
 
 ---
@@ -145,7 +146,7 @@ sudo tar -czf backup_wp.tar.gz /home/jose-cad/data/wordpress
 
 | Problema | Solução |
 |----------|---------|
-| Página não carrega | Verifique se o DNS está configurado: `ping jose-cad.42.fr` |
+| Página não carrega | Verifique se o DNS está configurado: `ping <login>.42.fr` |
 | Erro de certificado SSL | Normal para certificados auto-assinados. Aceite a exceção no navegador. |
 | Container reiniciando | Verifique os logs: `make logs` |
 | WordPress não conecta ao DB | Verifique as credenciais no `.env` e espere o MariaDB iniciar completamente. |

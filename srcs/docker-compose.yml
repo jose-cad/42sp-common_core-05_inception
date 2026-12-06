@@ -1,5 +1,6 @@
 services:
   mariadb:
+    image: mariadb:inception
     build: ./requirements/mariadb
     container_name: mariadb
     restart: always
@@ -12,10 +13,13 @@ services:
       - "3306"
 
   wordpress:
+    image: wordpress:inception
     build: ./requirements/wordpress
     container_name: wordpress
     restart: always
     env_file: .env
+    environment:
+      DOMAIN_NAME: ${DOMAIN_NAME:?defina DOMAIN_NAME ou rode via make}
     depends_on:
       - mariadb
       - redis
@@ -27,7 +31,11 @@ services:
       - "9000"
 
   nginx:
-    build: ./requirements/nginx
+    image: nginx:inception
+    build:
+      context: ./requirements/nginx
+      args:
+        DOMAIN_NAME: ${DOMAIN_NAME:?defina DOMAIN_NAME ou rode via make}
     container_name: nginx
     restart: always
     depends_on:
@@ -46,6 +54,7 @@ services:
   # ========================
 
   redis:
+    image: redis:inception
     build: ./requirements/bonus/redis
     container_name: redis
     restart: always
@@ -55,6 +64,7 @@ services:
       - "6379"
 
   adminer:
+    image: adminer:inception
     build: ./requirements/bonus/adminer
     container_name: adminer
     restart: always
@@ -66,6 +76,7 @@ services:
       - "8080"
 
   static-site:
+    image: static-site:inception
     build: ./requirements/bonus/static-site
     container_name: static-site
     restart: always
@@ -75,6 +86,7 @@ services:
       - "8081"
 
   dozzle:
+    image: dozzle:inception
     build: ./requirements/bonus/dozzle
     container_name: dozzle
     restart: always
@@ -86,6 +98,7 @@ services:
       - "8082"
 
   ftp:
+    image: ftp:inception
     build: ./requirements/bonus/ftp
     container_name: ftp
     restart: always
@@ -109,11 +122,11 @@ volumes:
     driver: local
     driver_opts:
       type: none
-      device: /home/jose-cad/data/mariadb
+      device: ${DATA_DIR:?defina DATA_DIR ou rode via make}/mariadb
       o: bind
   wp_data:
     driver: local
     driver_opts:
       type: none
-      device: /home/jose-cad/data/wordpress
+      device: ${DATA_DIR:?defina DATA_DIR ou rode via make}/wordpress
       o: bind

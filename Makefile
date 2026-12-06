@@ -1,6 +1,9 @@
 NAME        = inception
-LOGIN       = jose-cad
+# Login vem do usuário do sistema ($USER); sobrescreva com: make LOGIN=fulano
+LOGIN       ?= $(USER)
 DATA_DIR    = /home/$(LOGIN)/data
+DOMAIN_NAME = $(LOGIN).42.fr
+export LOGIN DATA_DIR DOMAIN_NAME
 DOCKER_CONF = srcs/docker-compose.yml
 ENV_FILE    = srcs/.env
 
@@ -35,19 +38,22 @@ start:
 status:
 	@$(COMPOSE) ps
 
+restart: down up
+
 logs:
 	@$(COMPOSE) logs -f
 
-clean: down
-	@echo "$(RED)Limpando imagens e redes não utilizadas...$(RESET)"
-	@docker system prune -a --force
+# clean/fclean removem só o que este compose criou; nada de outros projetos da máquina
+clean:
+	@echo "$(RED)Removendo containers, rede e imagens do Inception...$(RESET)"
+	@$(COMPOSE) down --rmi all --remove-orphans
 
-fclean: clean
+fclean:
 	@echo "$(RED)Removendo volumes e dados persistentes em $(DATA_DIR)...$(RESET)"
-	@docker volume rm $$(docker volume ls -q) 2>/dev/null || true
+	@$(COMPOSE) down --rmi all --volumes --remove-orphans
 	@sudo rm -rf $(DATA_DIR)
 	@echo "$(GREEN)Limpeza completa concluída.$(RESET)"
 
 re: fclean all
 
-.PHONY: all build up down stop start status logs clean fclean re
+.PHONY: all build up down stop start restart status logs clean fclean re

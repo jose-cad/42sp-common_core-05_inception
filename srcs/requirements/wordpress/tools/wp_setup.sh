@@ -63,6 +63,8 @@ if [ ! -f "/var/www/html/wp-config.php" ]; then
 
     # Set correct ownership
     chown -R www-data:www-data /var/www/html
+    # Grupo com escrita: o usuário do FTP (grupo www-data) também edita os arquivos
+    chmod -R g+w /var/www/html
 
     echo "[Inception] WordPress installed and configured successfully!"
 else

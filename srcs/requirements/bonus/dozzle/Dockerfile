@@ -1,5 +1,6 @@
-# Estágio 1: Extrair o executável da imagem oficial do Dozzle
-FROM amir20/dozzle:latest AS builder
+# Estágio 1: o Dozzle não publica mais binário nas releases, só imagem.
+# Usamos a imagem oficial apenas para extrair o executável (versão fixa, sem latest).
+FROM amir20/dozzle:v11.6.1 AS builder
 
 # Estágio 2: A imagem real que a 42 vai avaliar, baseada estritamente em Debian
 FROM debian:bookworm
